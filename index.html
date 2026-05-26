@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>塔罗占卜 - 神秘命运之轮</title>
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100vh;overflow-x:hidden;font-family:'Georgia','SimSun','Times New Roman',serif;color:#f0e6d3}
+body{background:#0a0015}
+
+/* ===== BACKGROUND LAYER 1: DARK LUXURY GRADIENT ===== */
+#bg-layer{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+#bg-layer .sky{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:
+    radial-gradient(ellipse 120% 80% at 20% 20%, rgba(60,0,120,0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 100% at 80% 30%, rgba(10,0,30,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 150% 100% at 50% 50%, rgba(10,0,20,0.6) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #050008 0%, #000000 100%);
+  animation:skyBreathe 30s ease-in-out infinite alternate;
+}
+@keyframes skyBreathe{
+  0%{opacity:1}
+  50%{opacity:0.85}
+  100%{opacity:1}
+}
+
+/* Nebula blobs - subtle dark purple */
+#bg-layer .nebula{
+  position:absolute;border-radius:50%;filter:blur(100px);opacity:0.25;mix-blend-mode:screen;
+  animation:nebuladrift 20s ease-in-out infinite alternate;
+}
+#bg-layer .nebula:nth-child(2){width:500px;height:500px;top:-5%;left:-5%;background:radial-gradient(circle,rgba(60,0,100,0.4),transparent);animation-delay:0s}
+#bg-layer .nebula:nth-child(3){width:400px;height:400px;bottom:-5%;right:-5%;background:radial-gradient(circle,rgba(30,0,50,0.3),transparent);animation-delay:-7s}
+#bg-layer .nebula:nth-child(4){width:300px;height:300px;top:50%;left:30%;background:radial-gradient(circle,rgba(40,0,80,0.2),transparent);animation-delay:-14s}
+
+/* ===== BACKGROUND LAYER 2: CANVAS PARTICLES ===== */
+#particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+/* ===== BACKGROUND LAYER 3: CSS RITUAL CIRCLE / PENTAGRAM ===== */
+#ritual-container{
+  position:fixed;top:50%;left:50%;z-index:2;pointer-events:none;
+  transform:translate(-50%,-50%);
+  animation:ritualPulse 8s ease-in-out infinite;
+}
+@keyframes ritualPulse{
+  0%,100%{opacity:0.25;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:0.4;transform:translate(-50%,-50%) scale(1.05)}
+}
+/* Outer ring */
+#ritual-ring-outer{
+  width:550px;height:550px;border:2px solid rgba(180,120,255,0.2);
+  border-radius:50%;position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 40px rgba(180,120,255,0.1),inset 0 0 40px rgba(180,120,255,0.03);
+  animation:ringSpin 60s linear infinite;
+}
+#ritual-ring-inner{
+  width:420px;height:420px;border:1px solid rgba(180,120,255,0.12);
+  border-radius:50%;position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 30px rgba(180,120,255,0.06),inset 0 0 30px rgba(180,120,255,0.02);
+  animation:ringSpin 40s linear infinite reverse;
+}
+@keyframes ringSpin{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* Pentagram using borders/clip-path */
+#pentagram{
+  position:absolute;top:50%;left:50%;width:300px;height:300px;
+  transform:translate(-50%,-50%) rotate(0deg);
+  animation:pentagramGlow 6s ease-in-out infinite alternate;
+}
+@keyframes pentagramGlow{
+  0%{filter:drop-shadow(0 0 5px rgba(180,120,255,0.25))}
+  100%{filter:drop-shadow(0 0 20px rgba(180,120,255,0.5))}
+}
+#pentagram svg{width:100%;height:100%;overflow:visible}
+#pentagram polyline{fill:none;stroke:rgba(180,120,255,0.3);stroke-width:1.5;stroke-linejoin:round}
+#pentagram polygon{fill:none;stroke:rgba(180,120,255,0.18);stroke-width:1}
+
+/* Inner runic symbols */
+.rune-symbol{
+  position:absolute;color:rgba(180,120,255,0.18);font-size:24px;
+  animation:runeFloat 12s ease-in-out infinite;
+}
+.rune-symbol:nth-child(1){top:42%;left:-8%;animation-delay:0s}
+.rune-symbol:nth-child(2){top:42%;right:-8%;animation-delay:-3s}
+.rune-symbol:nth-child(3){top:-5%;left:50%;margin-left:-12px;animation-delay:-6s}
+.rune-symbol:nth-child(4){bottom:-5%;left:50%;margin-left:-12px;animation-delay:-9s}
+@keyframes runeFloat{
+  0%,100%{opacity:0.25;transform:translateY(0)}
+  50%{opacity:0.5;transform:translateY(-10px)}
+}
+
+/* ===== BACKGROUND LAYER 4: FLOATING MYSTICAL SYMBOLS ===== */
+.float-symbol{
+  position:fixed;z-index:3;pointer-events:none;color:rgba(180,120,255,0.18);
+  font-size:28px;animation:floatSymbol var(--dur,20s) ease-in-out infinite;
+  top:var(--top,0%);left:var(--left,0%);
+}
+@keyframes floatSymbol{
+  0%{transform:translate(0,0) rotate(0deg) scale(1);opacity:0.15}
+  25%{transform:translate(30px,-40px) rotate(90deg) scale(1.2);opacity:0.35}
+  50%{transform:translate(-20px,-80px) rotate(180deg) scale(0.9);opacity:0.2}
+  75%{transform:translate(40px,-120px) rotate(270deg) scale(1.1);opacity:0.35}
+  100%{transform:translate(0,-160px) rotate(360deg) scale(1);opacity:0.15}
+}
+
+/* ===== BACKGROUND LAYER 5: SHIMMER OVERLAY ===== */
+#shimmer{position:fixed;top:0;left:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:hidden}
+#shimmer::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(200,160,80,0.03) 60deg, transparent 120deg, rgba(200,160,80,0.03) 180deg, transparent 240deg, rgba(200,160,80,0.02) 300deg, transparent 360deg);
+  animation:shimmerSpin 30s linear infinite;
+}
+@keyframes shimmerSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* Missing nebuladrift keyframes (referenced but undefined) */
+@keyframes nebuladrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,30px) scale(1.1)}}
+
+/* ===== BACKGROUND PATTERNS: 暗黑奢华 ===== */
+/* Constellation dot grid - with slow drift */
+.pat-dots{position:absolute;top:0;left:0;width:100%;height:100%;
+  background-image:radial-gradient(circle,rgba(180,120,255,0.07) 0.5px,transparent 0.5px);
+  background-size:28px 28px;opacity:0.5;
+  animation:dotDrift 40s ease-in-out infinite alternate}
+@keyframes dotDrift{0%{transform:translate(0,0)}100%{transform:translate(8px,5px)}}
+
+/* Geometric diamond lattice - with slow rotation */
+.pat-diamond{position:absolute;top:0;left:0;width:100%;height:100%;
+  background-image:
+    linear-gradient(45deg,rgba(180,120,255,0.02) 25%,transparent 25%),
+    linear-gradient(-45deg,rgba(180,120,255,0.02) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,rgba(180,120,255,0.02) 75%),
+    linear-gradient(-45deg,transparent 75%,rgba(180,120,255,0.02) 75%);
+  background-size:60px 60px;background-position:0 0,0 30px,30px -30px,-30px 0;opacity:0.25;
+  animation:diamondSpin 60s linear infinite}
+@keyframes diamondSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* Eerie cosmic sun - outer ring - with slow rotation */
+.pat-sun-ring{position:absolute;top:50%;left:50%;width:600px;height:600px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid rgba(180,120,255,0.06);
+  box-shadow:0 0 100px rgba(180,120,255,0.03),inset 0 0 100px rgba(180,120,255,0.02);
+  animation:sunBreathe 12s ease-in-out infinite}
+.pat-sun-ring::before{content:'';position:absolute;top:50%;left:50%;width:420px;height:420px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid rgba(180,120,255,0.04);
+  background:radial-gradient(circle,rgba(180,120,255,0.025),transparent 70%);
+  animation:sunRingSpin 30s linear infinite}
+.pat-sun-ring::after{content:'';position:absolute;top:50%;left:50%;width:260px;height:260px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  border:1px dashed rgba(180,120,255,0.06);
+  box-shadow:0 0 60px rgba(180,120,255,0.03);
+  animation:sunRingSpin 20s linear infinite reverse}
+@keyframes sunBreathe{0%,100%{opacity:0.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:0.9;transform:translate(-50%,-50%) scale(1.03)}}
+@keyframes sunRingSpin{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* Radiating sun rays - with slow rotation */
+.pat-rays{position:absolute;top:50%;left:50%;width:600px;height:600px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(
+    rgba(200,160,255,0.035) 0deg,
+    transparent 1.5deg,
+    rgba(180,120,255,0.008) 3deg,
+    transparent 4.5deg,
+    rgba(200,160,255,0.02) 6deg,
+    transparent 7.5deg);
+  mask:radial-gradient(circle at 50% 50%,transparent 32%,#000 34%,#000 46%,transparent 48%);
+  -webkit-mask:radial-gradient(circle at 50% 50%,transparent 32%,#000 34%,#000 46%,transparent 48%);
+  animation:sunRingSpin 40s linear infinite reverse}
+
+/* Glowing cosmic pupil - dramatic pulse */
+.pat-pupil{position:absolute;top:50%;left:50%;width:50px;height:50px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(200,160,255,0.12),transparent 70%);
+  box-shadow:0 0 80px rgba(180,120,255,0.06),0 0 160px rgba(180,120,255,0.03);
+  animation:pupilPulse 5s ease-in-out infinite}
+@keyframes pupilPulse{0%,100%{opacity:0.3;transform:translate(-50%,-50%) scale(0.9)}50%{opacity:0.9;transform:translate(-50%,-50%) scale(1.25)}}
+
+/* Subtle cross-hatch filigree border pattern */
+.pat-filigree{position:absolute;top:0;left:0;width:100%;height:100%;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(180,120,255,0.012) 40px,rgba(180,120,255,0.012) 41px),
+    repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(180,120,255,0.012) 40px,rgba(180,120,255,0.012) 41px);
+  mask:radial-gradient(ellipse at 50% 50%,transparent 40%,#000 42%,#000 58%,transparent 60%);
+  -webkit-mask:radial-gradient(ellipse at 50% 50%,transparent 40%,#000 42%,#000 58%,transparent 60%);
+  opacity:0.2}
+
+/* ===== PAGE CONTAINER ===== */
+.page{display:none;position:relative;z-index:10;min-height:100vh;padding:20px}
+.page.active{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pageIn 0.4s ease-out}
+@keyframes pageIn{0%{opacity:0}100%{opacity:1}}
+#page-shuffle.page.active{animation:none}
+
+/* ===== HOME PAGE FRAME (暗黑奢华) ===== */
+#page-home::before{
+  content:'';position:fixed;top:12px;left:12px;right:12px;bottom:12px;
+  border:1px solid rgba(180,120,255,0.1);border-radius:24px;
+  pointer-events:none;z-index:5;
+  box-shadow:inset 0 0 40px rgba(180,120,255,0.03);
+}
+#page-home::after{
+  content:'';position:fixed;top:18px;left:18px;right:18px;bottom:18px;
+  border:1px solid rgba(180,120,255,0.05);border-radius:18px;
+  pointer-events:none;z-index:5;
+}
+/* Home corner ornaments removed for 方案C */
+.home-vignette{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:4;
+  background:radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(20,0,40,0.3) 100%);
+}
+/* Ornate mandala */
+.home-mandala{
+  position:relative;width:clamp(240px,45vw,380px);height:clamp(240px,45vw,380px);
+  margin:20px auto;display:flex;align-items:center;justify-content:center;
+}
+.mandala-ring{
+  position:absolute;border-radius:50%;border:1px solid rgba(180,120,255,0.15);
+  animation:mandalaSpin var(--dur,45s) linear infinite;
+}
+.mandala-ring .dot{
+  position:absolute;width:5px;height:5px;border-radius:50%;
+  background:rgba(180,120,255,0.3);margin-left:-2.5px;margin-top:-2.5px;
+  box-shadow:0 0 6px rgba(180,120,255,0.2);
+}
+@keyframes mandalaSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.mandala-rays{
+  position:absolute;width:280px;height:280px;
+  animation:mandalaSpin 90s linear infinite reverse;
+}
+.mandala-ray{
+  position:absolute;top:50%;left:50%;width:1px;height:50%;
+  background:linear-gradient(to top,rgba(180,120,255,0.18),transparent);
+  transform-origin:bottom center;
+  transform:translate(-50%,-100%) rotate(var(--deg,0deg));
+}
+/* Mandala petals removed for 方案C */
+.mandala-center{
+  width:24px;height:24px;border-radius:50%;
+  background:radial-gradient(circle,rgba(180,120,255,0.55),transparent);
+  box-shadow:0 0 40px rgba(180,120,255,0.25);
+  animation:centerPulse 3s ease-in-out infinite;
+}
+@keyframes centerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+/* Scroll divider removed for 方案C */
+
+/* ===== HOME PAGE ORIGINAL ===== */
+#page-home{text-align:center;justify-content:center;gap:15px}
+.home-title{
+  font-size:clamp(2.2rem,8vw,4.5rem);
+  background:linear-gradient(135deg,#ffd700,#ffaa00,#ffd700,#ffec80);
+  background-size:300% 300%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:goldShimmer 4s ease-in-out infinite;
+  text-shadow:none;filter:drop-shadow(0 0 30px rgba(255,215,0,0.3)) drop-shadow(0 0 60px rgba(180,120,255,0.15));
+  letter-spacing:6px;margin-bottom:10px;
+}
+@keyframes goldShimmer{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+.home-subtitle{
+  font-size:clamp(0.9rem,3vw,1.2rem);color:rgba(200,180,230,0.8);
+  letter-spacing:8px;margin-bottom:20px;
+}
+.home-title-symbols{font-size:24px;letter-spacing:20px;color:rgba(180,120,255,0.35);margin-bottom:10px;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0.4}50%{opacity:0.8}}
+/* Home ornament removed for 方案C */
+
+/* ===== BUTTONS ===== */
+.btn-gold{
+  display:inline-block;padding:16px 48px;font-size:1.2rem;font-family:inherit;
+  background:linear-gradient(135deg,#b8860b,#ffd700,#b8860b);
+  color:#0a0015;border:none;border-radius:50px;cursor:pointer;
+  letter-spacing:4px;font-weight:bold;position:relative;overflow:hidden;
+  transition:all 0.3s ease;box-shadow:0 0 40px rgba(255,215,0,0.2);
+}
+.btn-gold:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 0 60px rgba(255,215,0,0.4)}
+.btn-gold:active{transform:translateY(0) scale(0.98)}
+.btn-gold::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(from 0deg, transparent,rgba(255,255,255,0.1),transparent,rgba(255,255,255,0.1),transparent);
+  animation:btnShine 4s linear infinite;
+}
+@keyframes btnShine{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* Ripple effect for all buttons */
+.ripple{position:relative;overflow:hidden}
+.ripple::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,0.25);
+  width:100px;height:100px;margin-top:-50px;margin-left:-50px;top:var(--ry,50%);left:var(--rx,50%);
+  transform:scale(0);opacity:1;pointer-events:none}
+.ripple-active::after{animation:rippleAnim 0.5s ease-out forwards}
+@keyframes rippleAnim{0%{transform:scale(0);opacity:0.6}100%{transform:scale(4);opacity:0}}
+.btn-gold.ripple::after{background:rgba(255,255,255,0.15)}
+
+/* Selection pulse feedback */
+.select-pulse{animation:selPulse 0.3s ease-out}
+@keyframes selPulse{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}}
+
+.btn-purple{
+  display:inline-block;padding:12px 36px;font-size:1rem;font-family:inherit;
+  background:linear-gradient(135deg,#4a0080,#8b00ff,#4a0080);
+  color:#f0e6d3;border:1px solid rgba(180,120,255,0.3);border-radius:50px;cursor:pointer;
+  letter-spacing:2px;transition:all 0.3s ease;box-shadow:0 0 20px rgba(138,43,226,0.2);
+}
+.btn-purple:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(138,43,226,0.4)}
+.btn-purple:active{transform:translateY(0)}
+
+/* ===== FORM PAGE ===== */
+#page-form{text-align:center;gap:20px;padding-top:40px;padding-bottom:40px}
+.form-container{
+  width:100%;max-width:520px;padding:40px 30px;
+  background:rgba(15,5,30,0.7);backdrop-filter:blur(24px);
+  border:1px solid rgba(180,120,255,0.15);border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5),inset 0 1px 0 rgba(180,120,255,0.06);
+}
+.form-title{font-size:1.5rem;color:#ffd700;margin-bottom:8px;letter-spacing:3px}
+.form-subtitle{font-size:0.9rem;color:rgba(200,180,230,0.7);margin-bottom:24px}
+.form-group{text-align:left;margin-bottom:18px}
+.form-group label{display:block;font-size:0.85rem;color:rgba(200,180,230,0.8);margin-bottom:6px;letter-spacing:1px}
+.form-group textarea,.form-group select,.form-group input{
+  width:100%;padding:12px 16px;font-family:inherit;font-size:0.95rem;
+  background:rgba(10,0,25,0.6);border:1px solid rgba(180,120,255,0.25);
+  border-radius:12px;color:#f0e6d3;transition:border-color 0.3s,box-shadow 0.3s;
+  outline:none;box-sizing:border-box;
+}
+.form-group textarea:focus,.form-group select:focus,.form-group input:focus{
+  border-color:rgba(255,215,0,0.5);box-shadow:0 0 20px rgba(255,215,0,0.1);
+}
+.form-group textarea{min-height:80px;resize:vertical}
+.form-group select{cursor:pointer;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b380ff' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;
+}
+.form-group select option{background:#1a0530;color:#f0e6d3}
+.form-group .select-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.form-group .select-grid button{
+  padding:10px 6px;font-family:inherit;font-size:0.8rem;
+  background:rgba(10,0,25,0.6);border:1px solid rgba(180,120,255,0.25);
+  border-radius:10px;color:rgba(200,180,230,0.7);cursor:pointer;transition:all 0.3s;
+  text-align:center;
+}
+.form-group .select-grid button:hover{border-color:rgba(255,215,0,0.4);color:#f0e6d3}
+.form-group .select-grid button.selected{
+  background:linear-gradient(135deg,rgba(180,120,255,0.3),rgba(100,0,180,0.3));
+  border-color:#ffd700;color:#ffd700;box-shadow:0 0 15px rgba(255,215,0,0.15);
+}
+.form-group .form-row-2col{display:flex;gap:12px;width:100%;text-align:left}
+@media(max-width:480px){.form-row-2col{flex-direction:column;gap:0}}
+.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.form-group .mood-grid button{
+  padding:10px 6px;font-family:inherit;font-size:0.8rem;
+  background:rgba(10,0,25,0.6);border:1px solid rgba(180,120,255,0.25);
+  border-radius:10px;color:rgba(200,180,230,0.7);cursor:pointer;transition:all 0.3s;
+  text-align:center;
+}
+.form-group .mood-grid button:hover{border-color:rgba(255,215,0,0.4);color:#f0e6d3}
+.form-group .mood-grid button.selected{
+  background:linear-gradient(135deg,rgba(180,120,255,0.3),rgba(100,0,180,0.3));
+  border-color:#ffd700;color:#ffd700;box-shadow:0 0 15px rgba(255,215,0,0.15);
+}
+
+.zodiac-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;
+}
+.form-group .zodiac-grid button{
+  padding:8px 4px;font-family:inherit;font-size:0.7rem;
+  background:rgba(10,0,25,0.6);border:1px solid rgba(180,120,255,0.2);
+  border-radius:8px;color:rgba(200,180,230,0.6);cursor:pointer;transition:all 0.3s;
+}
+.form-group .zodiac-grid button:hover{border-color:rgba(255,215,0,0.3);color:#f0e6d3}
+.form-group .zodiac-grid button.selected{
+  background:rgba(180,120,255,0.2);border-color:rgba(255,215,0,0.5);color:#ffd700;
+}
+
+/* ===== SHUFFLE PAGE (CINEMATIC) ===== */
+#page-shuffle{padding:0;overflow:hidden;background:#0a0015}
+#page-shuffle .shuffle-title{
+  position:absolute;bottom:80px;left:0;width:100%;text-align:center;
+  z-index:10;font-size:1.5rem;color:#ffd700;letter-spacing:3px;
+}
+#page-shuffle #shuffle-progress{
+  position:absolute;bottom:45px;left:0;width:100%;text-align:center;
+  z-index:10;color:rgba(200,180,230,0.4);font-size:0.75rem;letter-spacing:1px;
+}
+
+/* Dark overlay */
+#shuffle-overlay{
+  position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;
+  background:radial-gradient(ellipse at center, rgba(20,5,40,0.3) 0%, #0a0015 100%);
+  animation:overlayFadeIn 0.8s ease-out forwards;
+}
+@keyframes overlayFadeIn{0%{opacity:0}100%{opacity:1}}
+
+/* Vortex */
+#vortex-container{
+  position:absolute;top:50%;left:50%;z-index:2;pointer-events:none;
+  transform:translate(-50%,-50%);
+  animation:vortexAppear 0.8s ease-out forwards;
+  opacity:0;
+}
+@keyframes vortexAppear{0%{opacity:0;transform:translate(-50%,-50%) scale(0.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.vortex-ring{
+  position:absolute;top:50%;left:50%;border-radius:50%;
+  border:1.5px solid rgba(255,215,0,0.2);
+  transform:translate(-50%,-50%) rotate(0deg);
+  box-shadow:0 0 30px rgba(255,215,0,0.08),inset 0 0 30px rgba(255,215,0,0.04);
+  animation:vortexSpin var(--dur,4s) linear infinite;
+}
+.vortex-ring.reverse{animation-direction:reverse}
+@keyframes vortexSpin{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+.vortex-ring-dot{
+  position:absolute;width:8px;height:8px;border-radius:50%;
+  background:#ffd700;box-shadow:0 0 15px #ffd700,0 0 30px rgba(255,215,0,0.3);
+}
+.vortex-core{
+  position:absolute;top:50%;left:50%;width:30px;height:30px;
+  border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,215,0,0.9),rgba(255,180,0,0.3),transparent);
+  box-shadow:0 0 80px rgba(255,215,0,0.5),0 0 200px rgba(255,215,0,0.2);
+  animation:corePulse 1.5s ease-in-out infinite;
+}
+@keyframes corePulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.5)}}
+.vortex-particle{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:#ffd700;left:50%;top:50%;
+  box-shadow:0 0 6px #ffd700,0 0 12px rgba(255,215,0,0.3);
+  animation:particleOrbit var(--dur,2s) linear infinite;
+  animation-delay:var(--delay,0s);
+}
+@keyframes particleOrbit{
+  0%{transform:translate(-50%,-50%) rotate(0deg) translateX(var(--radius,120px)) rotate(0deg)}
+  100%{transform:translate(-50%,-50%) rotate(360deg) translateX(var(--radius,120px)) rotate(-360deg)}
+}
+
+/* Cards container */
+#shuffle-cards-container{
+  position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none;
+}
+.shuffle-card-burst{
+  position:absolute;width:65px;height:100px;
+  background:linear-gradient(135deg,#1a0520,#0d0015);
+  border:1.5px solid rgba(200,160,80,0.35);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:rgba(200,160,80,0.5);
+  box-shadow:0 4px 20px rgba(0,0,0,0.5),0 0 30px rgba(200,160,80,0.08);
+  left:50%;top:50%;margin-left:-32px;margin-top:-50px;
+  animation:cardBurst var(--dur,1s) cubic-bezier(0.15,0.85,0.35,1) forwards;
+  animation-delay:var(--delay,0s);
+  opacity:0;will-change:transform,opacity;
+}
+@keyframes cardBurst{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(0.5)}
+  15%{opacity:1}
+  100%{opacity:1;transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,360deg)) scale(1)}
+}
+
+/* White flash */
+#white-flash{
+  position:absolute;top:0;left:0;width:100%;height:100%;z-index:4;
+  background:#fff;pointer-events:none;
+  opacity:0;transition:opacity 0.15s ease;
+}
+#white-flash.active{opacity:0.85}
+
+/* Screen shake */
+@keyframes screenShake{
+  0%,100%{transform:translate(0,0)}
+  5%{transform:translate(-10px,6px)}
+  10%{transform:translate(8px,-4px)}
+  15%{transform:translate(-6px,8px)}
+  20%{transform:translate(4px,-6px)}
+  25%{transform:translate(-2px,3px)}
+  30%{transform:translate(0,0)}
+}
+#page-shuffle.shake{animation:screenShake 0.6s ease-out}
+
+/* Shockwave */
+#shockwave{
+  position:absolute;top:50%;left:50%;z-index:3;pointer-events:none;
+  width:10px;height:10px;border-radius:50%;margin-left:-5px;margin-top:-5px;
+  border:3px solid rgba(255,215,0,0.9);
+  box-shadow:0 0 40px rgba(255,215,0,0.3),inset 0 0 40px rgba(255,215,0,0.1);
+  opacity:0;
+}
+#shockwave.active{animation:shockwaveExpand 0.8s ease-out forwards}
+@keyframes shockwaveExpand{
+  0%{width:10px;height:10px;opacity:0.9;margin-left:-5px;margin-top:-5px}
+  100%{width:800px;height:800px;opacity:0;margin-left:-400px;margin-top:-400px}
+}
+
+/* God rays */
+#light-beams{
+  position:absolute;top:50%;left:50%;z-index:2;pointer-events:none;
+  width:500px;height:500px;transform:translate(-50%,-50%);
+  opacity:0;
+}
+#light-beams.active{animation:beamsFade 0.8s ease-out forwards}
+@keyframes beamsFade{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.light-beam{
+  position:absolute;bottom:50%;left:50%;width:2px;height:50%;
+  background:linear-gradient(to top,rgba(255,215,0,0.5),transparent);
+  transform-origin:bottom center;
+}
+
+/* Golden rain */
+.golden-particle{
+  position:absolute;width:5px;height:5px;border-radius:50%;
+  left:50%;top:50%;margin-left:-2px;margin-top:-2px;
+  background:#ffd700;z-index:3;pointer-events:none;
+  box-shadow:0 0 10px #ffd700,0 0 20px rgba(255,215,0,0.4);
+  animation:goldenRain var(--dur,1.5s) ease-out forwards;
+  opacity:0;
+}
+@keyframes goldenRain{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  15%{opacity:1}
+  100%{opacity:0;transform:translate(var(--tx,0),var(--ty,0)) scale(0.2)}
+}
+
+/* Card flip sparkle burst */
+/* ===== SHUFFLE QUESTION DISPLAY ===== */
+#shuffle-question{
+  position:absolute;top:18%;left:50%;z-index:6;
+  transform:translateX(-50%);text-align:center;max-width:85%;
+  pointer-events:none;opacity:0;
+  animation:questionIn 0.8s ease-out 0.2s forwards;
+}
+@keyframes questionIn{
+  0%{opacity:0;transform:translateX(-50%) translateY(15px)}
+  100%{opacity:1;transform:translateX(-50%) translateY(0)}
+}
+.shuffle-question-label{
+  font-size:0.7rem;color:rgba(200,180,230,0.4);
+  letter-spacing:3px;margin-bottom:4px;
+}
+.shuffle-question-text{
+  font-size:clamp(1rem,3vw,1.2rem);color:#ffd700;
+  letter-spacing:1px;line-height:1.6;
+  text-shadow:0 0 20px rgba(255,215,0,0.15);
+}
+
+/* ===== CUT DECK ANIMATION ===== */
+.cut-pile{
+  position:absolute;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  pointer-events:none;z-index:3;
+}
+.cut-card-el{
+  position:absolute;width:58px;height:85px;
+  background:linear-gradient(135deg,#1a0520,#0d0015);
+  border:1.5px solid rgba(200,160,80,0.3);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:rgba(200,160,80,0.4);
+  box-shadow:0 2px 10px rgba(0,0,0,0.4);
+}
+
+/* ===== CARD SELECTION PAGE ===== */
+#page-select{text-align:center;gap:8px;padding-top:15px;padding-bottom:15px}
+.select-title{font-size:1.3rem;color:#ffd700;letter-spacing:2px;margin-bottom:2px}
+.select-subtitle{font-size:0.8rem;color:rgba(200,180,230,0.5);margin-bottom:6px}
+.select-question-bar{
+  font-size:0.85rem;color:rgba(200,180,230,0.7);
+  margin-bottom:8px;padding:6px 18px;
+  background:rgba(255,215,0,0.04);border-radius:20px;
+  border:1px solid rgba(255,215,0,0.08);display:inline-block;
+  max-width:90%;
+}
+
+/* Target slots */
+.select-targets{
+  display:flex;justify-content:center;gap:clamp(8px,3vw,20px);
+  margin-bottom:6px;
+}
+.select-target{
+  width:clamp(80px,18vw,110px);height:clamp(120px,26vw,160px);
+  border:2px dashed rgba(180,120,255,0.2);border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;transition:all 0.4s ease;
+  position:relative;
+}
+.select-target .target-label{
+  font-size:0.75rem;color:rgba(200,180,230,0.35);
+  letter-spacing:2px;position:absolute;top:8px;
+}
+.select-target .target-placeholder{
+  font-size:0.65rem;color:rgba(200,180,230,0.12);
+  position:absolute;bottom:10px;
+}
+.select-target.filled{
+  border-color:rgba(255,215,0,0.5);
+  background:rgba(255,215,0,0.04);
+  box-shadow:0 0 25px rgba(255,215,0,0.08);
+}
+.select-target.filled .target-label{color:#ffd700}
+.select-target.filled .target-placeholder{display:none}
+.select-target .target-card-symbol{
+  font-size:clamp(20px,5vw,32px);color:rgba(255,215,0,0.7);
+  text-shadow:0 0 15px rgba(255,215,0,0.2);
+  margin-top:15px;
+}
+.select-target .target-card-name{
+  font-size:clamp(10px,2vw,14px);color:#f0e6d3;
+  letter-spacing:1px;
+}
+
+/* Fan layout */
+.fan-wrapper{
+  position:relative;width:100%;max-width:520px;
+  height:clamp(200px,45vw,300px);margin:0 auto;
+}
+.fan-card{
+  position:absolute;width:clamp(54px,13vw,70px);
+  height:clamp(80px,20vw,105px);cursor:pointer;
+  transition:all 0.3s ease;transform-origin:bottom center;
+  perspective:600px;
+}
+.fan-card-inner{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.6s cubic-bezier(0.4,0.2,0.2,1);
+  border-radius:6px;
+}
+.fan-card-inner.revealed{transform:rotateY(180deg)}
+.fan-card-front,.fan-card-face{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  backface-visibility:hidden;border-radius:6px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:4px;box-sizing:border-box;
+}
+.fan-card-front{
+  background:linear-gradient(135deg,#1a0520,#0d0015);
+  border:1.5px solid rgba(200,160,80,0.25);
+  box-shadow:0 4px 15px rgba(0,0,0,0.4);
+}
+.fan-card-face{
+  background:linear-gradient(135deg,#1a0520,#0d0015);
+  border:1.5px solid rgba(180,120,255,0.2);
+  transform:rotateY(180deg);gap:2px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.4);
+}
+.fan-card-face .fan-card-symb{
+  font-size:clamp(14px,3.5vw,22px);color:rgba(255,215,0,0.6);
+}
+.fan-card-face .fan-card-nm{
+  font-size:clamp(7px,1.6vw,10px);color:rgba(200,180,230,0.5);
+  text-align:center;
+}
+.fan-card:hover .fan-card-inner:not(.revealed){
+  transform:scale(1.08) translateY(-10px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.5),0 0 30px rgba(255,215,0,0.1);
+}
+.fan-card:hover .fan-card-inner:not(.revealed) .fan-card-front{
+  border-color:rgba(255,215,0,0.5);
+}
+.fan-card.chosen{pointer-events:none}
+.fan-card.chosen .fan-card-inner.revealed .fan-card-face{
+  border-color:#ffd700;opacity:0.8;
+}
+/* Fan card entrance staggered */
+.fan-card.entering{animation:fanCardIn 0.4s ease-out both}
+@keyframes fanCardIn{0%{opacity:0;transform:var(--enter-from)}100%{opacity:1;transform:var(--enter-to)}}
+/* Fan card entrance staggered */
+.fan-card.entering{animation:fanCardIn 0.4s ease-out both}
+@keyframes fanCardIn{0%{opacity:0;transform:var(--enter-from)}100%{opacity:1;transform:var(--enter-to)}}
+
+/* ===== DRAW PAGE ===== */
+#page-draw{text-align:center;gap:20px;padding-top:30px;padding-bottom:30px}
+.draw-title{font-size:1.5rem;color:#ffd700;letter-spacing:3px;margin-bottom:5px}
+.draw-subtitle{font-size:0.85rem;color:rgba(200,180,230,0.7);margin-bottom:15px}
+.cards-row{
+  display:flex;justify-content:center;gap:clamp(10px,3vw,30px);
+  flex-wrap:wrap;max-width:700px;width:100%;
+}
+.card-slot{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  position:relative;
+}
+.card-slot::before{
+  content:'';position:absolute;top:50%;left:50%;width:120%;height:120%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(180,120,255,0.06),transparent 70%);
+  border-radius:50%;
+  animation:cardAura 3s ease-in-out infinite;
+  pointer-events:none;
+}
+.card-slot:nth-child(2)::before{animation-delay:-1s}
+.card-slot:nth-child(3)::before{animation-delay:-2s}
+@keyframes cardAura{0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(0.9)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}
+.card-label{font-size:0.8rem;color:rgba(200,180,230,0.6);letter-spacing:2px}
+.card-container{
+  width:clamp(100px,25vw,160px);height:clamp(160px,38vw,240px);
+  perspective:1000px;cursor:pointer;
+}
+.card-inner{
+  position:relative;width:100%;height:100%;transition:transform 0.8s cubic-bezier(0.4,0.2,0.2,1);
+  transform-style:preserve-3d;
+}
+.card-inner.flipped{transform:rotateY(180deg)}
+.card-front,.card-back{
+  position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;
+  border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;box-sizing:border-box;
+}
+.card-back{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(30,10,50,0.6) 0%, transparent 60%),
+    linear-gradient(135deg,#1a0520,#0d0015,#1a0520);
+  border:1px solid rgba(180,120,255,0.25);
+  box-shadow:0 8px 30px rgba(0,0,0,0.5),inset 0 0 30px rgba(180,120,255,0.04);
+}
+.card-back::before{
+  content:'';position:absolute;top:6px;left:6px;right:6px;bottom:6px;
+  border:1px solid rgba(180,120,255,0.08);border-radius:6px;
+  pointer-events:none;
+}
+.card-back-icon{font-size:clamp(24px,5vw,40px);margin-bottom:6px;color:rgba(255,215,0,0.3);filter:drop-shadow(0 0 8px rgba(255,215,0,0.15))}
+.card-back-pattern{
+  font-size:clamp(9px,1.5vw,12px);color:rgba(180,120,255,0.15);
+  letter-spacing:12px;line-height:1.8;
+}
+.card-front{
+  background:linear-gradient(135deg,#1a0520,#0d0015);
+  border:1px solid rgba(180,120,255,0.25);transform:rotateY(180deg);
+  box-shadow:0 8px 30px rgba(0,0,0,0.5);
+  position:relative;
+}
+.card-front::before{
+  content:'';position:absolute;top:5px;left:5px;right:5px;bottom:5px;
+  border:1px solid rgba(180,120,255,0.06);border-radius:6px;
+  pointer-events:none;
+}
+.card-front .card-number{
+  position:absolute;top:6px;font-size:10px;color:rgba(180,120,255,0.4);
+}
+.card-front .card-number.right{right:8px}
+.card-front .card-number.left{left:8px}
+.card-front .card-symbol{font-size:clamp(20px,5vw,36px);margin-bottom:4px}
+.card-front .card-name-cn{font-size:clamp(13px,2.5vw,18px);color:#ffd700;font-weight:bold}
+.card-front .card-name-en{font-size:clamp(8px,1.5vw,11px);color:rgba(200,180,230,0.5);margin-top:2px;letter-spacing:1px}
+.card-front .card-position{
+  position:absolute;bottom:8px;font-size:10px;color:rgba(255,215,0,0.5);letter-spacing:2px;
+}
+
+/* ===== RESULT CARDS STAGGERED REVEAL (fade only, no movement) ===== */
+.result-card{animation:fadeIn 0.4s ease-out both}
+.result-card:nth-child(2){animation-delay:0.15s}
+.result-card:nth-child(3){animation-delay:0.3s}
+.result-card:nth-child(4){animation-delay:0.45s}
+@keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
+.reading-summary{animation:fadeIn 0.5s ease-out 0.5s both}
+
+/* ===== REVEAL BATCH BUTTON ===== */
+#btn-reveal-all{
+  margin-top:10px;display:none;
+}
+/* Go to results button - smooth reveal */
+#btn-go-results{margin-top:10px;opacity:0;transform:scale(0.95);transition:opacity 0.4s ease,transform 0.3s ease;pointer-events:none}
+#btn-go-results.show{opacity:1;transform:scale(1);pointer-events:auto}
+
+/* ===== RESULTS PAGE ===== */
+#page-results{text-align:center;gap:20px;padding-top:30px;padding-bottom:40px;position:relative}
+#page-results::before{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;
+  background:radial-gradient(ellipse at 50% 80%, rgba(180,120,255,0.05) 0%, transparent 50%),
+             radial-gradient(ellipse at 50% 20%, transparent 0%, rgba(10,0,30,0.15) 100%);
+  pointer-events:none;
+}
+#page-results::after{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,215,0,0.03) 0%, transparent 40%);
+  pointer-events:none;
+  animation:resultsGlow 4s ease-in-out infinite alternate;
+}
+@keyframes resultsGlow{0%{opacity:0.5}100%{opacity:1}}
+.results-container{width:100%;max-width:650px}
+.results-title{font-size:1.5rem;color:#ffd700;letter-spacing:3px;margin-bottom:5px}
+.results-subtitle{font-size:0.85rem;color:rgba(200,180,230,0.6);margin-bottom:20px}
+.result-card{
+  background:rgba(15,5,25,0.75);backdrop-filter:blur(20px);
+  border:1px solid rgba(180,120,255,0.2);border-radius:16px;
+  padding:20px;margin-bottom:16px;text-align:left;
+  box-shadow:0 10px 40px rgba(0,0,0,0.3);
+}
+.result-card-header{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.result-card-icon{font-size:28px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;
+  background:rgba(180,120,255,0.12);border-radius:50%;border:1px solid rgba(180,120,255,0.18);flex-shrink:0}
+.result-card-info{flex:1}
+.result-card-position{font-size:0.75rem;color:rgba(200,180,230,0.5);letter-spacing:2px}
+.result-card-name-cn{font-size:1.15rem;color:#ffd700;font-weight:bold}
+.result-card-name-en{font-size:0.8rem;color:rgba(200,180,230,0.5)}
+.result-card-orientation{margin-left:auto;font-size:0.75rem;padding:4px 12px;border-radius:20px;letter-spacing:1px}
+.result-card-orientation.upright{background:rgba(255,215,0,0.15);color:#ffd700;border:1px solid rgba(255,215,0,0.2)}
+.result-card-orientation.reversed{background:rgba(180,0,60,0.15);color:#ff6b8a;border:1px solid rgba(180,0,60,0.2)}
+.result-card-keywords{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.result-card-keywords span{
+  font-size:0.75rem;padding:4px 10px;background:rgba(180,120,255,0.08);
+  border-radius:15px;color:rgba(200,180,230,0.7);
+}
+.result-card-reading{font-size:0.9rem;line-height:1.7;color:rgba(230,220,240,0.85)}
+
+.reading-summary{
+  background:linear-gradient(135deg,rgba(180,120,255,0.08),rgba(180,120,255,0.03));
+  border:1px solid rgba(180,120,255,0.15);border-radius:16px;
+  padding:24px;margin-top:20px;text-align:left;
+}
+.reading-summary h3{color:#ffd700;text-align:center;margin-bottom:12px;letter-spacing:2px;font-size:1.1rem}
+.reading-summary p{font-size:0.9rem;line-height:1.8;color:rgba(230,220,240,0.85)}
+.reading-summary .divider{text-align:center;color:rgba(180,120,255,0.25);margin:10px 0;letter-spacing:10px}
+
+/* ===== BACK BUTTON ===== */
+.btn-back{
+  display:inline-block;padding:8px 20px;font-size:0.85rem;font-family:inherit;
+  background:transparent;color:rgba(200,180,230,0.6);border:1px solid rgba(180,120,255,0.2);
+  border-radius:30px;cursor:pointer;transition:all 0.3s;margin-top:10px;
+}
+.btn-back:hover{color:#f0e6d3;border-color:rgba(180,120,255,0.4)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:500px){
+  .form-container{padding:25px 16px}
+  .form-group .select-grid{grid-template-columns:repeat(2,1fr)}
+  .form-group .zodiac-grid{grid-template-columns:repeat(4,1fr)}
+  .cards-row{gap:8px}
+  .card-slot .card-label{font-size:0.7rem}
+  .result-card{padding:14px}
+  #ritual-ring-outer{width:300px;height:300px}
+  #ritual-ring-inner{width:240px;height:240px}
+  #pentagram{width:180px;height:180px}
+  /* Select page responsive */
+  .fan-wrapper{height:clamp(160px,40vw,220px)}
+  .select-targets{gap:5px}
+  .select-target{height:clamp(90px,22vw,120px)}
+  .select-target .target-label{font-size:0.65rem;top:5px}
+  #page-select{padding-top:10px;padding-bottom:10px}
+  .select-title{font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== BACKGROUND LAYERS ===== -->
+<div id="bg-layer">
+  <div class="sky"></div>
+  <div class="nebula"></div>
+  <div class="nebula"></div>
+  <div class="nebula"></div>
+  <!-- Pattern layers: constellation, geometric, eerie sun -->
+  <div class="pat-dots"></div>
+  <div class="pat-diamond"></div>
+  <div class="pat-sun-ring"></div>
+  <div class="pat-rays"></div>
+  <div class="pat-pupil"></div>
+  <div class="pat-filigree"></div>
+</div>
+
+<canvas id="particle-canvas"></canvas>
+
+<div id="ritual-container">
+  <div id="ritual-ring-outer"></div>
+  <div id="ritual-ring-inner"></div>
+  <div id="pentagram">
+    <svg viewBox="0 0 300 300">
+      <polygon points="150,15 230,110 195,230 105,230 70,110" stroke="rgba(180,120,255,0.25)" fill="none" stroke-width="1"/>
+      <polyline points="150,15 195,230 70,110 230,110 105,230 150,15" stroke="rgba(180,120,255,0.35)" fill="none" stroke-width="1.2"/>
+      <circle cx="150" cy="150" r="100" stroke="rgba(180,120,255,0.12)" fill="none" stroke-width="0.5"/>
+      <circle cx="150" cy="150" r="50" stroke="rgba(180,120,255,0.08)" fill="none" stroke-width="0.5"/>
+    </svg>
+  </div>
+  <div class="rune-symbol">&#9737;</div>
+  <div class="rune-symbol">&#9788;</div>
+  <div class="rune-symbol">&#9790;</div>
+  <div class="rune-symbol">&#10022;</div>
+</div>
+
+<!-- Floating mystical symbols (暗黑奢华 theme) -->
+<div class="float-symbol" style="top:8%;left:5%;--dur:22s">&#10022;</div>
+<div class="float-symbol" style="top:12%;left:90%;--dur:19s">&#9789;</div>
+<div class="float-symbol" style="top:45%;left:2%;--dur:25s">&#9790;</div>
+<div class="float-symbol" style="top:55%;left:96%;--dur:21s">&#10025;</div>
+<div class="float-symbol" style="top:22%;left:45%;--dur:28s">&#9758;</div>
+<div class="float-symbol" style="top:75%;left:8%;--dur:16s">&#10027;</div>
+<div class="float-symbol" style="top:48%;left:82%;--dur:24s">&#9763;</div>
+<div class="float-symbol" style="top:85%;left:88%;--dur:18s">&#9737;</div>
+<div class="float-symbol" style="top:5%;left:35%;--dur:20s">&#10013;</div>
+<div class="float-symbol" style="top:92%;left:38%;--dur:17s">&#9788;</div>
+<div class="float-symbol" style="top:32%;left:85%;--dur:23s">&#9759;</div>
+<div class="float-symbol" style="top:68%;left:52%;--dur:26s">&#10028;</div>
+
+<div id="shimmer"></div>
+
+<!-- ===== PAGE 1: HOME ORNATE ===== -->
+<div id="page-home" class="page active">
+  <!-- Corner ornaments removed -->
+  <div class="home-vignette"></div>
+  <!-- Scroll divider removed -->
+  <div class="home-title-symbols">&#9788; &#10022; &#9790; &#10022; &#9789;</div>
+  <h1 class="home-title">塔罗占卜</h1>
+  <p class="home-subtitle">✦ 探寻命运的轨迹 ✦</p>
+  <!-- Scroll divider removed -->
+  <div class="home-mandala">
+    <!-- Single elegant ring (was 3 circles, simplified per user feedback) -->
+    <div class="mandala-ring" style="width:280px;height:280px;--dur:45s">
+      <div class="dot" style="top:-3px;left:50%"></div>
+      <div class="dot" style="bottom:-3px;left:50%"></div>
+      <div class="dot" style="top:50%;left:-3px"></div>
+      <div class="dot" style="top:50%;right:-3px"></div>
+    </div>
+    <!-- 8 rays instead of 16 -->
+    <div class="mandala-rays">
+      <div class="mandala-ray" style="--deg:0deg"></div>
+      <div class="mandala-ray" style="--deg:45deg"></div>
+      <div class="mandala-ray" style="--deg:90deg"></div>
+      <div class="mandala-ray" style="--deg:135deg"></div>
+      <div class="mandala-ray" style="--deg:180deg"></div>
+      <div class="mandala-ray" style="--deg:225deg"></div>
+      <div class="mandala-ray" style="--deg:270deg"></div>
+      <div class="mandala-ray" style="--deg:315deg"></div>
+    </div>
+    <div class="mandala-center"></div>
+  </div>
+  <p style="color:rgba(200,180,200,0.5);font-size:0.85rem;margin-bottom:8px;letter-spacing:2px;max-width:400px;line-height:1.8">
+    古老的智慧在星辰间低语<br>让神秘的力量指引你的方向
+  </p>
+  <button class="btn-gold ripple" onclick="showPage('page-form')">&#10022; 开始占卜 &#10022;</button>
+</div>
+
+<!-- ===== PAGE 2: INFO FORM ===== -->
+<div id="page-form" class="page">
+  <div class="form-container">
+    <div class="form-title">&#10027; 塔罗占卜仪式 &#10027;</div>
+    <div class="form-subtitle">请静心凝神，在心中默念你的问题</div>
+
+        <div class="form-row-2col">
+      <div class="form-group" style="flex:1">
+        <label>你的称呼</label>
+        <input type="text" id="name-input" placeholder="输入你的名字或昵称" maxlength="20">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>你的年龄</label>
+        <select id="age-select" style="width:100%;padding:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,215,0,0.2);border-radius:8px;color:#f0e6d3;font-size:14px;font-family:inherit">
+          <option value="">选择年龄段</option>
+          <option value="18-24">18-24岁</option>
+          <option value="25-30">25-30岁</option>
+          <option value="31-40">31-40岁</option>
+          <option value="41-50">41-50岁</option>
+          <option value="51+">51岁以上</option>
+        </select>
+      </div>
+    </div>
+
+<div class="form-group">
+      <label>你的问题</label>
+      <textarea id="question-input" placeholder="例如：我最近的事业运如何？"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>占卜类别</label>
+      <div class="select-grid" id="category-select">
+        <button onclick="selectCategory(this,'love')">&#10084; 爱情</button>
+        <button onclick="selectCategory(this,'career')">&#9733; 事业</button>
+        <button onclick="selectCategory(this,'money')">&#8364; 财运</button>
+        <button onclick="selectCategory(this,'study')">&#9998; 学业</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>你的星座</label>
+      <div class="zodiac-grid" id="zodiac-select">
+        <button onclick="selectZodiac(this,'白羊座')">&#9800; 白羊</button>
+        <button onclick="selectZodiac(this,'金牛座')">&#9801; 金牛</button>
+        <button onclick="selectZodiac(this,'双子座')">&#9802; 双子</button>
+        <button onclick="selectZodiac(this,'巨蟹座')">&#9803; 巨蟹</button>
+        <button onclick="selectZodiac(this,'狮子座')">&#9804; 狮子</button>
+        <button onclick="selectZodiac(this,'处女座')">&#9805; 处女</button>
+        <button onclick="selectZodiac(this,'天秤座')">&#9806; 天秤</button>
+        <button onclick="selectZodiac(this,'天蝎座')">&#9807; 天蝎</button>
+        <button onclick="selectZodiac(this,'射手座')">&#9808; 射手</button>
+        <button onclick="selectZodiac(this,'摩羯座')">&#9809; 摩羯</button>
+        <button onclick="selectZodiac(this,'水瓶座')">&#9810; 水瓶</button>
+        <button onclick="selectZodiac(this,'双鱼座')">&#9811; 双鱼</button>
+      </div>
+    </div>
+
+    
+
+    <div class="form-group">
+      <label>当前心情</label>
+      <div class="mood-grid" id="mood-select">
+        <button onclick="selectMood(this,'开心')">&#10024; 开心</button>
+        <button onclick="selectMood(this,'平静')">&#127800; 平静</button>
+        <button onclick="selectMood(this,'焦虑')">&#9884; 焦虑</button>
+        <button onclick="selectMood(this,'困惑')">&#10068; 困惑</button>
+        <button onclick="selectMood(this,'期待')">&#10024; 期待</button>
+        <button onclick="selectMood(this,'不安')">&#127769; 不安</button>
+      </div>
+    </div>
+<div style="display:flex;gap:12px;justify-content:center;margin-top:20px">
+      <button class="btn-back ripple" onclick="showPage('page-home')">&#9664; 返回</button>
+      <button class="btn-gold ripple" onclick="startShuffle()" style="padding:12px 32px;font-size:1rem">&#10027; 开始占卜 &#10027;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 3: SHUFFLE (CINEMATIC) ===== -->
+<div id="page-shuffle" class="page">
+  <div id="shuffle-overlay"></div>
+
+  <div id="vortex-container">
+    <div class="vortex-ring" style="width:360px;height:360px;--dur:5s">
+      <div class="vortex-ring-dot" style="top:50%;left:-4px"></div>
+    </div>
+    <div class="vortex-ring reverse" style="width:250px;height:250px;--dur:3.5s;border-color:rgba(255,200,100,0.2)">
+      <div class="vortex-ring-dot" style="top:-4px;left:50%"></div>
+    </div>
+    <div class="vortex-ring" style="width:160px;height:160px;--dur:2.5s;border-color:rgba(255,180,50,0.15)">
+      <div class="vortex-ring-dot" style="bottom:-4px;left:50%"></div>
+    </div>
+    <div class="vortex-core"></div>
+  </div>
+
+  <div id="shuffle-cards-container"></div>
+  <div id="shockwave"></div>
+  <div id="light-beams"></div>
+  <div id="white-flash"></div>
+
+  <div id="shuffle-question">
+    <div class="shuffle-question-label">&#10027; 心中所求 &#10027;</div>
+    <div class="shuffle-question-text" id="shuffle-question-text"></div>
+  </div>
+
+  <div class="shuffle-title">&#10027; 洗牌中 &#10027;</div>
+  <p id="shuffle-progress">宇宙能量正在汇聚...</p>
+</div>
+
+<!-- ===== PAGE 4: DRAW & FLIP ===== -->
+<div id="page-draw" class="page">
+  <div class="draw-title">&#10027; 命运三牌 &#10027;</div>
+  <div class="draw-subtitle">点击牌面揭开命运的面纱，也可点击下方按钮一次性揭示</div>
+  <div class="cards-row" id="cards-row">
+    <div class="card-slot">
+      <div class="card-label">&#9679; 过去</div>
+      <div class="card-container" onclick="flipCard(0)">
+        <div class="card-inner" id="card-inner-0">
+          <div class="card-back">
+            <div class="card-back-icon">&#10022;</div>
+            <div class="card-back-pattern">&#9733; &#9788; &#9790; &#9737;</div>
+            <div style="font-size:10px;color:rgba(180,120,255,0.2);margin-top:6px">?</div>
+          </div>
+          <div class="card-front" id="card-front-0">
+            <span class="card-number left"></span>
+            <span class="card-number right"></span>
+            <div class="card-symbol" id="card-symbol-0"></div>
+            <div class="card-name-cn" id="card-name-cn-0"></div>
+            <div class="card-name-en" id="card-name-en-0"></div>
+            <div class="card-position" id="card-position-0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-slot">
+      <div class="card-label">&#9679; 现在</div>
+      <div class="card-container" onclick="flipCard(1)">
+        <div class="card-inner" id="card-inner-1">
+          <div class="card-back">
+            <div class="card-back-icon">&#10027;</div>
+            <div class="card-back-pattern">&#9737; &#9790; &#9788; &#9733;</div>
+            <div style="font-size:10px;color:rgba(180,120,255,0.2);margin-top:6px">?</div>
+          </div>
+          <div class="card-front" id="card-front-1">
+            <span class="card-number left"></span>
+            <span class="card-number right"></span>
+            <div class="card-symbol" id="card-symbol-1"></div>
+            <div class="card-name-cn" id="card-name-cn-1"></div>
+            <div class="card-name-en" id="card-name-en-1"></div>
+            <div class="card-position" id="card-position-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-slot">
+      <div class="card-label">&#9679; 未来</div>
+      <div class="card-container" onclick="flipCard(2)">
+        <div class="card-inner" id="card-inner-2">
+          <div class="card-back">
+            <div class="card-back-icon">&#10028;</div>
+            <div class="card-back-pattern">&#9790; &#9733; &#9737; &#9788;</div>
+            <div style="font-size:10px;color:rgba(180,120,255,0.2);margin-top:6px">?</div>
+          </div>
+          <div class="card-front" id="card-front-2">
+            <span class="card-number left"></span>
+            <span class="card-number right"></span>
+            <div class="card-symbol" id="card-symbol-2"></div>
+            <div class="card-name-cn" id="card-name-cn-2"></div>
+            <div class="card-name-en" id="card-name-en-2"></div>
+            <div class="card-position" id="card-position-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="btn-purple ripple" id="btn-reveal-all" onclick="revealAllCards()">&#10027; 一次性揭示所有牌 &#10027;</button>
+  <button class="btn-purple ripple" onclick="showPage('page-results')" id="btn-go-results">&#10027; 查看完整解读 &#10027;</button>
+</div>
+
+<!-- ===== PAGE 4B: CARD SELECTION (FAN LAYOUT) ===== -->
+<div id="page-select" class="page">
+  <div class="select-title">&#10027; 亲手选择你的命运之牌 &#10027;</div>
+  <div class="select-subtitle">从塔罗牌阵中选出三张，对应过去、现在、未来</div>
+  <div class="select-question-bar" id="select-question-display"></div>
+  <div class="select-targets" id="select-targets">
+    <div class="select-target" id="target-0">
+      <div class="target-label">&#9679; 过去</div>
+      <div class="target-card-symbol" id="target-sym-0"></div>
+      <div class="target-card-name" id="target-name-0"></div>
+      <div class="target-placeholder">等待选择...</div>
+    </div>
+    <div class="select-target" id="target-1">
+      <div class="target-label">&#9679; 现在</div>
+      <div class="target-card-symbol" id="target-sym-1"></div>
+      <div class="target-card-name" id="target-name-1"></div>
+      <div class="target-placeholder">等待选择...</div>
+    </div>
+    <div class="select-target" id="target-2">
+      <div class="target-label">&#9679; 未来</div>
+      <div class="target-card-symbol" id="target-sym-2"></div>
+      <div class="target-card-name" id="target-name-2"></div>
+      <div class="target-placeholder">等待选择...</div>
+    </div>
+  </div>
+  <div class="fan-wrapper" id="fan-wrapper">
+    <!-- 12 fan cards generated by JS -->
+  </div>
+  <div id="select-progress" style="font-size:0.75rem;color:rgba(200,180,230,0.35);margin-top:4px;min-height:20px">
+    请选择第 1 张牌（过去）
+  </div>
+  <button class="btn-gold ripple" id="btn-begin-reading" style="display:none;padding:12px 36px;font-size:1rem" onclick="beginReading()">&#10027; 开始解读 &#10027;</button>
+</div>
+
+<!-- ===== PAGE 5: RESULTS ===== -->
+<div id="page-results" class="page">
+  <div class="results-container">
+    <div class="results-title">&#10027; 占卜解读 &#10027;</div>
+    <div class="results-subtitle" id="results-question-display"></div>
+    <div id="results-cards"></div>
+    <div id="results-summary"></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+      <button class="btn-back ripple" onclick="resetAndGoHome()">&#9664; 重新占卜</button>
+      <button class="btn-gold ripple" onclick="showPage('page-draw')" style="padding:10px 24px;font-size:0.9rem">&#9664; 返回牌面</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== TAROT CARD DATA ===== */
+var tarotCards = [
+  {cn:"愚者",en:"The Fool",symbol:"&#9737;",upright:"新的开始,冒险,纯真,自由",reversed:"鲁莽,愚蠢,冒险,疏忽",
+   uprightReading:"愚者牌象征着一段全新的旅程即将开启。你正站在未知的起点，内心充满纯真与信任。不要害怕迈出第一步，宇宙正在为你铺路。保持开放的心态，拥抱即将到来的冒险。",
+   reversedReading:"逆位的愚者提醒你，三思而后行。你可能正在冲动行事，忽略了潜在的风险。是时候停下来，重新评估你的计划。不要因为天真而陷入不必要的困境。"},
+  {cn:"魔术师",en:"The Magician",symbol:"&#10028;",upright:"创造力,技能,自信,能力",reversed:"欺骗,才能被埋没,浪费天赋",
+   uprightReading:"魔术师牌代表着强大的创造力与行动力。你拥有将梦想变为现实所需的一切工具。相信自己，运用你的技能和智慧，你能够创造出非凡的成果。",
+   reversedReading:"逆位的魔术师警示你才能未被充分利用。你可能在怀疑自己的能力，或者有人正在误导你。重新审视你的优势，不要让天赋被埋没。"},
+  {cn:"女祭司",en:"The High Priestess",symbol:"&#9789;",upright:"直觉,潜意识,神秘,内在智慧",reversed:"秘密,隐藏,缺乏直觉,表面",
+   uprightReading:"女祭司牌呼唤你倾听内心的声音。答案不在外界，而在你的内心深处。静下心来，通过冥想和反思，你会发现早已存在的智慧。",
+   reversedReading:"逆位的女祭司牌表示你可能忽视了直觉的警告。你过于关注表面现象，而忽略了深层的真相。退一步，重新连接你的内在感知。"},
+  {cn:"皇后",en:"The Empress",symbol:"&#9792;",upright:"丰饶,自然,滋养,美丽",reversed:"依赖,创造停滞,忽视自我",
+   uprightReading:"皇后牌预示着丰饶与成长的时期。你正处于被爱与美丽环绕的阶段。这是享受生活、培养创造力的好时机。大自然在赐福于你，请敞开怀抱接受。",
+   reversedReading:"逆位的皇后牌提示你可能在忽视自我关怀。创造力的停滞源于内在的枯竭。你需要重新连接自然，照顾自己的身体与情感需求。"},
+  {cn:"皇帝",en:"The Emperor",symbol:"&#9804;",upright:"权威,稳定,结构,父性",reversed:"专制,僵化,缺乏纪律,软弱",
+   uprightReading:"皇帝牌代表着权威与秩序的建立。你需要展现出领导力和决断力。通过建立坚实的结构和规则，你能够实现长期的目标和成就。",
+   reversedReading:"逆位的皇帝牌警示权力的滥用或领导力的缺失。你可能过于专制或相反，缺乏应有的决断力。寻找平衡，既有威严又有弹性。"},
+  {cn:"教皇",en:"The Hierophant",symbol:"&#10013;",upright:"传统,教育,信仰,精神导师",reversed:"反叛,非传统,独立思考",
+   uprightReading:"教皇牌预示着精神上的指导与传统的智慧。你可能会遇到一位重要的导师，或者通过正规教育获得成长。尊重传统，但也要理解其深层的意义。",
+   reversedReading:"逆位的教皇牌鼓励你打破常规。你不必盲从传统或权威的意见。现在是探索自己信仰体系的时候了，走你自己的路。"},
+  {cn:"恋人",en:"The Lovers",symbol:"&#10084;",upright:"爱情,和谐,选择,价值观",reversed:"关系破裂,价值冲突,错误选择",
+   uprightReading:"恋人牌是爱情与和谐的最高象征。你正面临一个重要的选择，而这个选择应该来自于你内心最真实的价值观。跟随你的心，但也要保持清醒。",
+   reversedReading:"逆位的恋人牌表示关系中的紧张或价值观的冲突。你可能面临一个艰难的决定。试着理清什么对你真正重要，然后做出真诚的选择。"},
+  {cn:"战车",en:"The Chariot",symbol:"&#9881;",upright:"意志力,决心,胜利,自信",reversed:"缺乏方向,失控,攻击性",
+   uprightReading:"战车牌是胜利与意志力的象征。通过坚定的决心和自律，你正在克服所有的障碍。保持专注，胜利就在前方。你的内在力量比想象中更强大。",
+   reversedReading:"逆位的战车牌提示你失去了方向。你可能感到失控或陷入混乱。重新找到你的重心，明确你的目标，在继续前进之前先恢复平衡。"},
+  {cn:"力量",en:"Strength",symbol:"&#9805;",upright:"勇气,内在力量,耐心,同情",reversed:"软弱,自我怀疑,缺乏耐力",
+   uprightReading:"力量牌代表内在的勇气与坚韧。真正的力量不在于蛮力，而在于耐心和温柔的坚持。你拥有克服一切困难的内在力量，请相信自己的韧性。",
+   reversedReading:"逆位的力量牌提示你正被自我怀疑所困扰。你可能感到虚弱或无力。重新认识你的内在力量，即使是最温柔的坚持也能创造奇迹。"},
+  {cn:"隐士",en:"The Hermit",symbol:"&#9813;",upright:"内省,孤独,智慧,寻找真理",reversed:"孤立,迷失,逃避现实",
+   uprightReading:"隐士牌是内省与智慧探索的时刻。独处不是孤独，而是为了寻找更深层的真理。安静下来，远离喧嚣，你将找到一直在寻找的答案。",
+   reversedReading:"逆位的隐士牌意味着你可能陷入了过度孤立。你在逃避现实，而非寻求智慧。是时候走出自己的世界，与他人重新建立联系了。"},
+  {cn:"命运之轮",en:"Wheel of Fortune",symbol:"&#9788;",upright:"变化,循环,命运,转折点",reversed:"厄运,不顺,抗拒改变",
+   uprightReading:"命运之轮正在转动，变化即将到来。这是你生命中重要的转折点。好运正在向你靠近。顺应命运之轮的转动，一切都在完美的安排之中。",
+   reversedReading:"逆位的命运之轮提示你可能正经历不顺的时期。变化不可避免，抗拒只会带来更多的痛苦。相信一切都是暂时的，命运之轮终会转向。"},
+  {cn:"正义",en:"Justice",symbol:"&#9878;",upright:"公平,真相,法律,因果报应",reversed:"不公,欺骗,逃避责任",
+   uprightReading:"正义牌代表着公平与真相的彰显。你过去的行为将得到应有的回报。真相终将大白，公正会得到伸张。承担你的责任，做正确的事。",
+   reversedReading:"逆位的正义牌警示不公正的对待或欺骗。你可能在逃避责任，或者受到了不公平的待遇。诚实地面对自己和他人，恢复平衡。"}
+];
+
+/* ===== STATE ===== */
+var selectedCards = [];
+var flippedCount = 0;
+var currentStep = 0;
+
+/* ===== PAGE NAVIGATION ===== */
+function showPage(pageId){
+  var pages = document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++){pages[i].classList.remove('active')}
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===== FORM ===== */
+var selectedCategory = '';
+var selectedZodiac = '';
+
+function selectCategory(btn,val){
+  var btns = document.getElementById('category-select').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].classList.remove('selected')}
+  btn.classList.add('selected');
+  pulseFeedback(btn);
+  selectedCategory = val;
+}
+
+function selectZodiac(btn,val){
+  var btns = document.getElementById('zodiac-select').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].classList.remove('selected')}
+  btn.classList.add('selected');
+  pulseFeedback(btn);
+  selectedZodiac = val;
+}
+
+var selectedName = '';
+var selectedAge = '';
+var selectedMood = '';
+
+function selectMood(btn,val){
+  var btns = document.getElementById('mood-select').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].classList.remove('selected')}
+  btn.classList.add('selected');
+  pulseFeedback(btn);
+  selectedMood = val;
+}
+
+/* ===== START SHUFFLE ===== */
+function startShuffle(){
+  selectedName = document.getElementById('name-input').value.trim();
+  selectedAge = document.getElementById('age-select').value;
+  var question = document.getElementById('question-input').value.trim();
+  if(!selectedName){
+    alert('请告诉我你的名字，让塔罗与您建立连接。');
+    return;
+  }
+  if(!selectedAge){
+    alert('请选择你的年龄段。');
+    return;
+  }
+  if(!question){
+    alert('请先输入你的问题，让宇宙听到你的心声。');
+    return;
+  }
+  if(!selectedCategory){
+    alert('请选择占卜类别。');
+    return;
+  }
+  if(!selectedZodiac){
+    alert('请选择你的星座。');
+    return;
+  }
+  if(!selectedMood){
+    alert('请选择你当前的心情。');
+    return;
+  }
+
+  showPage('page-shuffle');
+
+  // Show user's question on shuffle page
+  var qText = document.getElementById('shuffle-question-text');
+  qText.textContent = question || '命运正在聆听...';
+
+  // Create vortex orbital particles
+  var vp = document.getElementById('vortex-particles');
+  if(!vp){
+    vp = document.createElement('div');
+    vp.id = 'vortex-particles';
+    document.getElementById('vortex-container').appendChild(vp);
+  }
+  vp.innerHTML = '';
+  for(var i=0;i<20;i++){
+    var p = document.createElement('div');
+    p.className = 'vortex-particle';
+    var radius = 60 + Math.random() * 140;
+    var dur = 1.5 + Math.random() * 2;
+    p.style.setProperty('--radius', radius + 'px');
+    p.style.setProperty('--dur', dur + 's');
+    p.style.setProperty('--delay', (Math.random() * 3) + 's');
+    vp.appendChild(p);
+  }
+
+  // Progress messages
+  var msgs = [
+    '宇宙能量正在汇聚...',
+    '命运之轮开始转动...',
+    '古老的力量被唤醒...',
+    '星辰之力涌入牌中...',
+    '命运之门即将开启...'
+  ];
+  var progressEl = document.getElementById('shuffle-progress');
+  progressEl.textContent = msgs[0];
+  var mi = 0;
+  var interval = setInterval(function(){
+    mi++;
+    if(mi < msgs.length){
+      progressEl.textContent = msgs[mi];
+    }
+  }, 600);
+
+  // After 0.6s, burst cards + 3A effects
+  setTimeout(function(){
+    burstShuffleCards();
+    // Screen shake
+    document.getElementById('page-shuffle').classList.add('shake');
+    setTimeout(function(){
+      document.getElementById('page-shuffle').classList.remove('shake');
+    }, 600);
+    // Shockwave
+    var sw = document.getElementById('shockwave');
+    sw.classList.remove('active');
+    void sw.offsetWidth;
+    sw.classList.add('active');
+    // God rays
+    var lb = document.getElementById('light-beams');
+    lb.innerHTML = '';
+    for(var i=0;i<12;i++){
+      var beam = document.createElement('div');
+      beam.className = 'light-beam';
+      beam.style.transform = 'rotate(' + (i*30) + 'deg)';
+      lb.appendChild(beam);
+    }
+    lb.classList.remove('active');
+    void lb.offsetWidth;
+    lb.classList.add('active');
+    // Golden rain
+    createGoldenRain();
+  }, 600);
+
+  // After 3s: transition to card selection
+  setTimeout(function(){
+    clearInterval(interval);
+    progressEl.textContent = '✨ 命运之门已经开启 ✨';
+    prepareCardSelection();
+    showPage('page-select');
+    setTimeout(layoutFanCards, 30);
+    setTimeout(layoutFanCards, 150);
+  }, 3000);
+}
+
+function burstShuffleCards(){
+  var container = document.getElementById('shuffle-cards-container');
+  container.innerHTML = '';
+  var syms = ['✦','✧','❖','♛','☽','☀','♕','✵','♚','✶','♡','❋'];
+  var colors = ['#ffd700','#ffaa44','#dd88ff','#ff88cc','#88ddff','#ffd700','#cc88ff','#ffaa44','#88ddff','#ffd700','#ff88cc','#aa88ff'];
+  var isMobile = window.innerWidth < 500;
+  for(var i=0;i<12;i++){
+    var card = document.createElement('div');
+    card.className = 'shuffle-card-burst';
+    var si = i % syms.length;
+    card.innerHTML = syms[si];
+    card.style.color = colors[si];
+    card.style.textShadow = '0 0 20px ' + colors[si] + ', 0 0 40px ' + colors[si] + '40';
+    // Add tiny decorative dots on card face
+    for(var d=0;d<4;d++){
+      var dot = document.createElement('span');
+      dot.style.cssText = 'position:absolute;width:3px;height:3px;border-radius:50%;background:' + colors[(si+d)%colors.length] + ';opacity:0.4;';
+      dot.style[d<2?'top':'bottom'] = '6px';
+      dot.style[d%2===0?'left':'right'] = '6px';
+      card.appendChild(dot);
+    }
+    var angle = (i / 12) * 360 + (Math.random() - 0.5) * 15;
+    var dist = (isMobile ? 70 : 110) + Math.random() * (isMobile ? 80 : 130);
+    var rad = angle * Math.PI / 180;
+    var rot = 360 + (Math.random() - 0.5) * 720;
+    card.style.setProperty('--tx', (Math.cos(rad) * dist) + 'px');
+    card.style.setProperty('--ty', (Math.sin(rad) * dist) + 'px');
+    card.style.setProperty('--rot', rot + 'deg');
+    card.style.setProperty('--dur', (0.8 + Math.random() * 0.4) + 's');
+    card.style.setProperty('--delay', (i * 0.07) + 's');
+    container.appendChild(card);
+  }
+}
+
+function createGoldenRain(){
+  var container = document.getElementById('shuffle-cards-container');
+  var colors = ['#ffd700','#ffaa00','#ffdd44','#ff8800','#ffee88'];
+  var isMobile = window.innerWidth < 500;
+  for(var i=0;i<50;i++){
+    var p = document.createElement('div');
+    p.className = 'golden-particle';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    var angle = Math.random() * 360;
+    var dist = (isMobile ? 60 : 100) + Math.random() * (isMobile ? 120 : 250);
+    var rad = angle * Math.PI / 180;
+    p.style.setProperty('--tx', (Math.cos(rad) * dist) + 'px');
+    p.style.setProperty('--ty', (Math.sin(rad) * dist) + 'px');
+    p.style.setProperty('--dur', (0.6 + Math.random() * 1.4) + 's');
+    var size = 3 + Math.random() * 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    container.appendChild(p);
+  }
+}
+
+/* ===== CUT DECK ANIMATION ===== */
+function animateCutDeck(){
+  var container = document.getElementById('shuffle-cards-container');
+  container.innerHTML = '';
+  var syms = ['✦','✧','❖','♛','☽','☀','♕','✵','♚','✶','♡','❋'];
+  var pileLeft = document.createElement('div');
+  pileLeft.className = 'cut-pile left';
+  pileLeft.style.cssText = 'top:50%;left:50%;margin-left:-29px;margin-top:-42px';
+  for(var i=0;i<6;i++){
+    var c = document.createElement('div');
+    c.className = 'cut-card-el';
+    c.textContent = syms[i];
+    c.style.cssText += ';transform:translateY(' + (i*-1.5) + 'px) rotate(' + ((i-2.5)*0.4) + 'deg)';
+    c.style.zIndex = 6-i;
+    pileLeft.appendChild(c);
+  }
+  container.appendChild(pileLeft);
+  var pileRight = document.createElement('div');
+  pileRight.className = 'cut-pile right';
+  pileRight.style.cssText = 'top:50%;left:50%;margin-left:-29px;margin-top:-42px';
+  for(var i=0;i<6;i++){
+    var c = document.createElement('div');
+    c.className = 'cut-card-el';
+    c.textContent = syms[6+i];
+    c.style.cssText += ';transform:translateY(' + (i*-1.5) + 'px) rotate(' + ((i-2.5)*0.4) + 'deg)';
+    c.style.zIndex = 6-i;
+    pileRight.appendChild(c);
+  }
+  container.appendChild(pileRight);
+  // Animate with keyframes injected via JS
+  var style = document.createElement('style');
+  style.textContent =
+    '.cut-pile.left{' +
+    '  animation:cutL 2s ease-in-out forwards' +
+    '}' +
+    '.cut-pile.right{' +
+    '  animation:cutR 2s ease-in-out forwards' +
+    '}' +
+    '@keyframes cutL{' +
+    '  0%{opacity:0;transform:translate(0,0) rotate(0deg)}' +
+    '  10%{opacity:1}' +
+    '  40%{transform:translate(-140px,0) rotate(-6deg)}' +
+    '  70%{transform:translate(-140px,0) rotate(-6deg)}' +
+    '  90%{transform:translate(-15px,0) rotate(-1deg)}' +
+    '  100%{opacity:1;transform:translate(0,0) rotate(0deg)}' +
+    '}' +
+    '@keyframes cutR{' +
+    '  0%{opacity:0;transform:translate(0,0) rotate(0deg)}' +
+    '  10%{opacity:1}' +
+    '  40%{transform:translate(140px,0) rotate(6deg)}' +
+    '  70%{transform:translate(140px,0) rotate(6deg)}' +
+    '  90%{transform:translate(15px,0) rotate(1deg)}' +
+    '  100%{opacity:1;transform:translate(0,0) rotate(0deg)}' +
+    '}';
+  style.id = 'cut-deck-style';
+  var old = document.getElementById('cut-deck-style');
+  if(old) old.remove();
+  document.head.appendChild(style);
+  // Force reflow
+  void pileLeft.offsetWidth;
+}
+
+/* ===== SEEDED RANDOM for deterministic readings ===== */
+function hashString(str){
+  var h = 0;
+  for(var i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0}
+  return Math.abs(h);
+}
+function seededRand(seed){
+  var t = seed += 0x6D2B79F5;
+  t = Math.imul(t ^ t >>> 15, t | 1);
+  t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+function shuffleArray(arr, seed){
+  for(var i=arr.length-1;i>0;i--){
+    seed = (seed * 16807 + 0) % 2147483647;
+    var j = seed % (i+1);
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+/* ===== CARD SELECTION ===== */
+var fanCardsData = [];
+var selectedFanIndices = [];
+var selectStep = 0; // 0=past, 1=present, 2=future
+
+function prepareCardSelection(){
+  // Display the question
+  var q = document.getElementById('question-input').value.trim();
+  document.getElementById('select-question-display').textContent = '✧ ' + q + ' ✧';
+
+  // Build seed from all user inputs for deterministic shuffling
+  var seedStr = (selectedName||'') + '|' + (selectedAge||'') + '|' + q + '|' + (selectedCategory||'') + '|' + (selectedZodiac||'') + '|' + (selectedMood||'');
+  var seed = hashString(seedStr);
+  if(seed === 0) seed = 42;
+
+  // Shuffle all 12 cards using seeded random
+  var indices = [];
+  for(var i=0;i<tarotCards.length;i++) indices.push(i);
+  shuffleArray(indices, seed);
+
+  fanCardsData = [];
+  for(var i=0;i<indices.length;i++){
+    var orientSeed = seed + 999 + i * 73;
+    var reversed = seededRand(orientSeed) < 0.4;
+    fanCardsData.push({
+      cardIndex: indices[i],
+      card: tarotCards[indices[i]],
+      reversed: reversed
+    });
+  }
+  selectedFanIndices = [];
+  selectStep = 0;
+  document.querySelectorAll('.select-target').forEach(function(el,i){
+    el.classList.remove('filled');
+    document.getElementById('target-sym-' + i).textContent = '';
+    document.getElementById('target-name-' + i).textContent = '';
+  });
+  document.getElementById('btn-begin-reading').style.display = 'none';
+  document.getElementById('select-progress').textContent = '请选择第 1 张牌（过去）';
+
+  // Build fan in wrapper
+  var wrapper = document.getElementById('fan-wrapper');
+  wrapper.innerHTML = '';
+  for(var i=0;i<12;i++){
+    var cd = fanCardsData[i];
+    var card = document.createElement('div');
+    card.className = 'fan-card';
+    card.dataset.idx = i;
+    card.onclick = function(){ selectFanCard(parseInt(this.dataset.idx)); };
+    card.innerHTML =
+      '<div class="fan-card-inner">' +
+      '  <div class="fan-card-front">' +
+      '    <div style="font-size:clamp(16px,4vw,24px);color:rgba(200,160,80,0.3)">&#10022;</div>' +
+      '    <div style="font-size:clamp(5px,1.2vw,7px);color:rgba(200,180,230,0.12);letter-spacing:3px;margin-top:2px">&#9733; &#9788; &#9790;</div>' +
+      '  </div>' +
+      '  <div class="fan-card-face">' +
+      '    <div class="fan-card-symb">' + cd.card.symbol + '</div>' +
+      '    <div class="fan-card-nm">' + cd.card.cn + '</div>' +
+      '    <div class="fan-card-orient" style="font-size:clamp(6px,1.2vw,8px);color:rgba(255,215,0,0.35);margin-top:1px;letter-spacing:1px">' + (cd.reversed ? '逆位' : '正位') + '</div>' +
+      '  </div>' +
+      '</div>';
+    wrapper.appendChild(card);
+  }
+
+  // Layout fan positions
+  layoutFanCards();
+
+  // Reset flip states on draw page
+  for(var i=0;i<3;i++){
+    document.getElementById('card-inner-' + i).classList.remove('flipped');
+  }
+}
+
+function layoutFanCards(){
+  var wrapper = document.getElementById('fan-wrapper');
+  var cards = wrapper.querySelectorAll('.fan-card');
+  if(!cards.length) return;
+  var w = wrapper.offsetWidth || 480;
+  var h = wrapper.offsetHeight || 280;
+  var total = cards.length;
+  var spreadAngle = Math.min(70, 40 + w * 0.06);
+  var arcRadius = Math.min(210, 80 + w * 0.3);
+  var cx = w / 2;
+  var cardW = 70;
+
+  cards.forEach(function(card, i){
+    var angle = -spreadAngle/2 + (i / (total - 1)) * spreadAngle;
+    var rad = angle * Math.PI / 180;
+    var x = Math.sin(rad) * arcRadius;
+    var y = -Math.abs(Math.cos(rad)) * arcRadius * 0.35;
+    var tx = cx + x - cardW/2;
+    var ty = h - 10 + y;
+    card.style.left = tx + 'px';
+    card.style.top = ty + 'px';
+    var rot = 'rotate(' + angle + 'deg)';
+    card.style.transform = rot;
+    // Entrance animation only if card is still hidden
+    if(card.style.opacity !== '1'){
+      card.style.opacity = '0';
+      card.style.transition = 'none';
+      setTimeout(function(){
+        if(!card.classList.contains('chosen')){
+          card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          card.style.opacity = '1';
+        }
+      }, i * 40);
+    }
+  });
+}
+
+function selectFanCard(dataIdx){
+  // Find which position we're filling
+  if(selectStep >= 3) return;
+  // Check if already selected
+  if(selectedFanIndices.indexOf(dataIdx) !== -1) return;
+
+  var cd = fanCardsData[dataIdx];
+  selectedFanIndices.push(dataIdx);
+  var posIdx = selectStep;
+
+  // Fill target slot
+  var target = document.getElementById('target-' + posIdx);
+  target.classList.add('filled');
+  document.getElementById('target-sym-' + posIdx).innerHTML = cd.card.symbol;
+  document.getElementById('target-name-' + posIdx).textContent = cd.card.cn;
+
+  // Flip the fan card to reveal
+  var fanCard = document.querySelector('.fan-card[data-idx="' + dataIdx + '"]');
+  if(fanCard){
+    var flipper = fanCard.querySelector('.fan-card-inner');
+    if(flipper) flipper.classList.add('revealed');
+    fanCard.classList.add('chosen');
+    // Remove hover transform so it doesn't interfere
+    fanCard.style.transform = fanCard.style.transform;
+  }
+
+  // Pulse the target slot
+  target.style.transition = 'none';
+  target.style.transform = 'scale(1.08)';
+  setTimeout(function(){ target.style.transition = 'transform 0.3s ease'; target.style.transform = 'scale(1)'; }, 50);
+
+  selectStep++;
+
+  if(selectStep < 3){
+    var posNames = ['过去','现在','未来'];
+    document.getElementById('select-progress').textContent = '请选择第 ' + (selectStep+1) + ' 张牌（' + posNames[selectStep] + '）';
+  } else {
+    document.getElementById('select-progress').textContent = '✧ 三牌已定，命运之轮准备转动 ✧';
+    document.getElementById('btn-begin-reading').style.display = 'inline-block';
+    // Flash the button
+    var btn = document.getElementById('btn-begin-reading');
+    btn.style.transition = 'none';
+    btn.style.transform = 'scale(1.15)';
+    setTimeout(function(){ btn.style.transition = 'transform 0.3s ease'; btn.style.transform = 'scale(1)'; }, 100);
+  }
+}
+
+function beginReading(){
+  if(selectedFanIndices.length < 3) return;
+  // Build selectedCards from fan data
+  selectedCards = [];
+  for(var i=0;i<3;i++){
+    var d = fanCardsData[selectedFanIndices[i]];
+    selectedCards.push({
+      index: d.cardIndex,
+      card: d.card,
+      reversed: d.reversed
+    });
+  }
+  populateCards(selectedCards);
+  renderResults();
+  showPage('page-results');
+}
+
+/* ===== DRAW 3 RANDOM CARDS ===== */
+function drawCards(){
+  var shuffled = [];
+  for(var i=0;i<tarotCards.length;i++){shuffled.push(i)}
+  for(var i=shuffled.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+  }
+  var drawn = [];
+  for(var i=0;i<3;i++){
+    var idx = shuffled[i];
+    var reversed = Math.random() < 0.4; // 40% chance reversed
+    drawn.push({index:idx,card:tarotCards[idx],reversed:reversed});
+  }
+  return drawn;
+}
+
+/* ===== POPULATE CARD FRONTS ===== */
+function populateCards(cards){
+  var positions = ['过去','现在','未来'];
+  for(var i=0;i<3;i++){
+    var c = cards[i];
+    document.getElementById('card-symbol-' + i).innerHTML = c.card.symbol;
+    document.getElementById('card-name-cn-' + i).textContent = c.card.cn;
+    document.getElementById('card-name-en-' + i).textContent = c.card.en;
+    document.getElementById('card-position-' + i).textContent = (c.reversed ? '逆位' : '正位') + ' ' + positions[i];
+    // Reset flip state
+    document.getElementById('card-inner-' + i).classList.remove('flipped');
+  }
+}
+
+/* ===== FLIP CARD ===== */
+function flipCard(idx){
+  var inner = document.getElementById('card-inner-' + idx);
+  if(inner.classList.contains('flipped')) return;
+  inner.classList.add('flipped');
+  flippedCount++;
+
+  if(flippedCount >= 3){
+    document.getElementById('btn-go-results').classList.add('show');
+    // Pulse the button
+    var btn = document.getElementById('btn-go-results');
+    btn.style.transform = 'scale(1.1)';
+    setTimeout(function(){btn.style.transform = ''}, 300);
+  }
+}
+
+/* ===== REVEAL ALL ===== */
+function revealAllCards(){
+  for(var i=0;i<3;i++){
+    var inner = document.getElementById('card-inner-' + i);
+    if(!inner.classList.contains('flipped')){
+      inner.classList.add('flipped');
+      flippedCount++;
+    }
+  }
+  document.getElementById('btn-reveal-all').style.display = 'none';
+  document.getElementById('btn-go-results').classList.add('show');
+}
+
+/* ===== SHOW RESULTS ===== */
+function goToResults(){
+  if(flippedCount < 3){
+    alert('请先揭开所有牌面，再查看完整解读。');
+    return;
+  }
+  showPage('page-results');
+  renderResults();
+}
+
+// Patch: make the go to results button actually go
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('btn-go-results').addEventListener('click', goToResults);
+});
+
+/* ===== RENDER RESULTS ===== */
+function renderResults(){
+  var question = document.getElementById('question-input').value.trim();
+  var catNames = {love:'爱情',career:'事业',money:'财运',study:'学业'};
+  var catName = catNames[selectedCategory] || selectedCategory;
+  var nameDisplay = selectedName || '未知';
+  var moodDisplay = selectedMood || '未知';
+  var ageDisplay = selectedAge || '未知';
+  var nowTime = new Date();
+  var timeStr = nowTime.getFullYear() + '年' + (nowTime.getMonth()+1) + '月' + nowTime.getDate() + '日 ' + nowTime.getHours() + ':' + (nowTime.getMinutes()<10?'0':'') + nowTime.getMinutes();
+  
+  // Personal info header
+  var infoHtml = '<div style="text-align:center;margin-bottom:20px;padding:15px;background:rgba(255,215,0,0.05);border-radius:12px;border:1px solid rgba(255,215,0,0.15)">';
+  infoHtml += '<div style="font-size:1.1rem;color:#ffd700;margin-bottom:6px">&#10027; ' + nameDisplay + ' 的占卜 &#10027;</div>';
+  infoHtml += '<div style="font-size:0.8rem;color:rgba(200,180,230,0.7);line-height:1.8">';
+  infoHtml += '&#9729; ' + selectedZodiac + ' &nbsp;|&nbsp; &#128197; ' + ageDisplay + ' &nbsp;|&nbsp; &#9786; ' + moodDisplay;
+  infoHtml += '<br>&#10067; ' + question + ' (' + catName + ')';
+  infoHtml += '<br>&#128339; ' + timeStr;
+  infoHtml += '</div></div>';
+
+  var positions = ['过去','现在','未来'];
+  var html = '';
+  for(var i=0;i<selectedCards.length;i++){
+    var c = selectedCards[i];
+    var isRev = c.reversed;
+    html += '<div class="result-card">';
+    html += '<div class="result-card-header">';
+    html += '<div class="result-card-icon">' + c.card.symbol + '</div>';
+    html += '<div class="result-card-info">';
+    html += '<div class="result-card-position">&#9679; ' + positions[i] + '</div>';
+    html += '<div class="result-card-name-cn">' + c.card.cn + '</div>';
+    html += '<div class="result-card-name-en">' + c.card.en + '</div>';
+    html += '</div>';
+    html += '<div class="result-card-orientation ' + (isRev?'reversed':'upright') + '">' + (isRev?'逆位':'正位') + '</div>';
+    html += '</div>';
+    html += '<div class="result-card-keywords">';
+    var keywords = (isRev ? c.card.reversed : c.card.upright).split(',');
+    for(var k=0;k<keywords.length;k++){
+      html += '<span>' + keywords[k].trim() + '</span>';
+    }
+    html += '</div>';
+    html += '<div class="result-card-reading">' + (isRev ? c.card.reversedReading : c.card.uprightReading) + '</div>';
+    html += '</div>';
+  }
+  document.getElementById('results-cards').innerHTML = infoHtml + html;
+
+  // Generate overall summary
+  var summary = generateSummary(selectedCards);
+  document.getElementById('results-summary').innerHTML = summary;
+}
+
+/* ===== GENERATE SUMMARY ===== */
+function generateSummary(cards){
+  var uprightCount = 0;
+  var reversedCount = 0;
+  for(var i=0;i<cards.length;i++){if(cards[i].reversed){reversedCount++}else{uprightCount++}}
+
+  var nameDisplay = selectedName || '你';
+  var catNames = {love:'爱情',career:'事业',money:'财运',study:'学业'};
+  var catName = catNames[selectedCategory] || '生活';
+
+  var html = '<div class="reading-summary">';
+  html += '<h3>&#10027; 整体解读 &#10027;</h3>';
+
+  // Personalized intro
+  html += '<p style="color:rgba(200,180,230,0.9);font-style:italic;margin-bottom:12px">';
+  html += nameDisplay + '，关于你的' + catName + '问题，塔罗牌给出了以下启示：';
+  html += '</p>';
+
+  // Card distribution
+  html += '<p>';
+  html += '你抽到了 <strong style="color:#ffd700;">' + uprightCount + '张正位</strong> 和 <strong style="color:#ff6b8a;">' + reversedCount + '张逆位</strong> 牌。';
+  if(uprightCount >= 2){
+    html += '多数为正位，整体能量积极向好，宇宙在支持你的旅程。';
+  } else if(reversedCount >= 2){
+    html += '逆位牌较多，当前可能面临一些挑战，但这也是成长的机会。';
+  } else {
+    html += '正逆能量平衡，命运在给你一个需要深思的讯息。';
+  }
+  html += '</p>';
+  html += '<div class="divider">&#10022; &#9737; &#10028; &#9788; &#10022;</div>';
+
+  // Time-based analysis - personalized
+  html += '<p>';
+  html += '<strong style="color:#ffd700;">过去</strong> —— ';
+  html += cards[0].card.cn + '（' + (cards[0].reversed?'逆位':'正位') + '）：';
+  html += cards[0].reversed ? cards[0].card.reversed.split(',')[0] : cards[0].card.upright.split(',')[0];
+  html += '的能量影响着你的过往经历。';
+
+  html += '<br><strong style="color:#ffd700;">现在</strong> —— ';
+  html += cards[1].card.cn + '（' + (cards[1].reversed?'逆位':'正位') + '）：';
+  html += '当下的' + nameDisplay + '正处于' + (cards[1].reversed ? cards[1].card.reversed.split(',')[0] : cards[1].card.upright.split(',')[0]) + '的阶段。';
+
+  html += '<br><strong style="color:#ffd700;">未来</strong> —— ';
+  html += cards[2].card.cn + '（' + (cards[2].reversed?'逆位':'正位') + '）：';
+  html += '未来的你将迎来' + (cards[2].reversed ? cards[2].card.reversed.split(',')[0] : cards[2].card.upright.split(',')[0]) + '的课题。';
+  html += '</p>';
+
+  html += '<div class="divider">&#9788; &#9790; &#9737; &#9792; &#9794;</div>';
+
+  // Category-specific advice
+  html += '<p style="color:rgba(200,180,230,0.85);font-size:0.9rem">';
+  html += '<strong style="color:#ffd700;">&#10027; ' + catName + '建议 &#10027;</strong><br>';
+  if(selectedCategory == 'love'){
+    html += '在感情方面，保持真诚与开放的心态。';
+    if(cards[0].card.cn == '恋人' || cards[1].card.cn == '恋人' || cards[2].card.cn == '恋人'){
+      html += '恋人牌的出现预示着你正处于重要的情感抉择时刻。';
+    }
+    html += '倾听内心的声音，不要被外界的声音所干扰。';
+  } else if(selectedCategory == 'career'){
+    html += '在事业上，你拥有实现目标的潜力。';
+    if(cards[0].card.cn == '皇帝' || cards[1].card.cn == '皇帝' || cards[2].card.cn == '皇帝'){
+      html += '皇帝牌的出现暗示你需要展现领导力和决断力。';
+    }
+    html += '保持专注，稳步前行。';
+  } else if(selectedCategory == 'money'){
+    html += '在财运方面，机遇与风险并存。';
+    if(cards[0].card.cn == '命运之轮' || cards[1].card.cn == '命运之轮' || cards[2].card.cn == '命运之轮'){
+      html += '命运之轮预示着财务上的重要转折。';
+    }
+    html += '谨慎决策，放眼长远。';
+  } else if(selectedCategory == 'study'){
+    html += '在学业上，你的努力将得到回报。';
+    if(cards[0].card.cn == '教皇' || cards[1].card.cn == '教皇' || cards[2].card.cn == '教皇'){
+      html += '教皇牌的出现暗示你可能遇到重要的导师或学习机会。';
+    }
+    html += '保持好奇心和求知欲。';
+  }
+  html += '</p>';
+
+  html += '<div class="divider">&#9788; &#9790; &#9737; &#9792; &#9794;</div>';
+
+  // Final advice
+  html += '<p style="color:rgba(230,220,240,0.9);font-style:italic;">';
+  html += '&#10027; 宇宙的启示：' + nameDisplay + '，命运之轮永不停歇，每一段旅程都有其意义。';
+  html += '信任你内心的智慧，它比任何外在的指引都更加真实。';
+  html += '愿星辰之力与你同在。&#10027;';
+  html += '</p>';
+
+  html += '</div>';
+  return html;
+}
+
+
+/* ===== RESET ===== */
+function resetAndGoHome(){
+  // Reset form
+  document.getElementById('question-input').value = '';
+  var catBtns = document.getElementById('category-select').querySelectorAll('button');
+  for(var i=0;i<catBtns.length;i++){catBtns[i].classList.remove('selected')}
+  var zodBtns = document.getElementById('zodiac-select').querySelectorAll('button');
+  for(var i=0;i<zodBtns.length;i++){zodBtns[i].classList.remove('selected')}
+  selectedCategory = '';
+  selectedZodiac = '';
+  selectedCards = [];
+  selectedFanIndices = [];
+  selectStep = 0;
+  fanCardsData = [];
+  flippedCount = 0;
+  document.getElementById('btn-reveal-all').style.display = 'none';
+  document.getElementById('btn-go-results').classList.remove('show');
+  showPage('page-home');
+}
+
+/* ===== CANVAS PARTICLE SYSTEM ===== */
+window.addEventListener('load', function(){
+  var canvas = document.getElementById('particle-canvas');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  var particles = [];
+  var NUM_PARTICLES = 350;
+  var stars = [];
+  var NUM_STARS = 200;
+  var constellations = [];
+  var mouseX = -1000, mouseY = -1000;
+
+  function resize(){
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Create stars (tiny dots)
+  for(var i=0;i<NUM_STARS;i++){
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random() * 0.8 + 0.2,
+      speed: 0.002 + Math.random() * 0.008,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  // Create glowing particles
+  for(var i=0;i<NUM_PARTICLES;i++){
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 3 + 1,
+      a: Math.random() * 0.4 + 0.1,
+      color: ['rgba(180,120,255,', 'rgba(255,215,0,', 'rgba(200,160,255,', 'rgba(255,200,150,'][Math.floor(Math.random()*4)]
+    });
+  }
+
+  // Create constellation pairs (pairs of close stars)
+  for(var i=0;i<stars.length;i++){
+    for(var j=i+1;j<stars.length;j++){
+      var dx = stars[i].x - stars[j].x;
+      var dy = stars[i].y - stars[j].y;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 120 && Math.random() < 0.05){
+        constellations.push({i:i,j:j,dist:dist});
+      }
+    }
+  }
+
+  var time = 0;
+
+  function drawParticles(){
+    ctx.clearRect(0,0,W,H);
+
+    // Draw stars
+    for(var i=0;i<stars.length;i++){
+      var s = stars[i];
+      var twinkle = Math.sin(time * s.speed + s.phase) * 0.3 + 0.7;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + (s.a * twinkle * 0.6) + ')';
+      ctx.fill();
+    }
+
+    // Draw constellation lines
+    for(var i=0;i<constellations.length;i++){
+      var con = constellations[i];
+      var s1 = stars[con.i];
+      var s2 = stars[con.j];
+      var a1 = Math.sin(time * 0.001 + con.i) * 0.5 + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s2.x, s2.y);
+      ctx.strokeStyle = 'rgba(180,120,255,' + (a1 * 0.12) + ')';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    // Draw particles
+    for(var i=0;i<particles.length;i++){
+      var p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // Wrap around
+      if(p.x < -10) p.x = W + 10;
+      if(p.x > W + 10) p.x = -10;
+      if(p.y < -10) p.y = H + 10;
+      if(p.y > H + 10) p.y = -10;
+
+      // Mouse interaction (subtle)
+      var dx = p.x - mouseX;
+      var dy = p.y - mouseY;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 150){
+        p.x += dx * 0.005;
+        p.y += dy * 0.005;
+      }
+
+      // Glow effect
+      var glow = 3;
+      var grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * glow);
+      grad.addColorStop(0, p.color + (p.a * 0.6) + ')');
+      grad.addColorStop(0.5, p.color + (p.a * 0.2) + ')');
+      grad.addColorStop(1, p.color + '0)');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * glow, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Core
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + (p.a * 0.8) + ')';
+      ctx.fill();
+    }
+
+    // Draw energy flow lines (periodic)
+    if(Math.random() < 0.08){
+      var fx = Math.random() * W;
+      var fy = Math.random() * H * 0.3;
+      var fx2 = fx + (Math.random() - 0.5) * 200;
+      var fy2 = fy + 100 + Math.random() * 150;
+      var grad2 = ctx.createLinearGradient(fx, fy, fx2, fy2);
+      grad2.addColorStop(0, 'rgba(180,120,255,0)');
+      grad2.addColorStop(0.3, 'rgba(180,120,255,0.04)');
+      grad2.addColorStop(0.7, 'rgba(255,215,0,0.04)');
+      grad2.addColorStop(1, 'rgba(255,215,0,0)');
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo((fx+fx2)/2 + (Math.random()-0.5)*100, (fy+fy2)/2 + (Math.random()-0.5)*50, fx2, fy2);
+      ctx.strokeStyle = grad2;
+      ctx.lineWidth = 1 + Math.random() * 2;
+      ctx.stroke();
+    }
+
+    time++;
+    requestAnimationFrame(drawParticles);
+  }
+
+  document.addEventListener('mousemove', function(e){
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+  document.addEventListener('touchmove', function(e){
+    if(e.touches.length > 0){
+      mouseX = e.touches[0].clientX;
+      mouseY = e.touches[0].clientY;
+    }
+  });
+
+  drawParticles();
+});
+
+/* ===== RIPPLE EFFECT: position ripple at click point ===== */
+document.addEventListener('click', function(e){
+  var target = e.target.closest('.ripple');
+  if(target){
+    var rect = target.getBoundingClientRect();
+    target.style.setProperty('--rx', (e.clientX - rect.left) + 'px');
+    target.style.setProperty('--ry', (e.clientY - rect.top) + 'px');
+    // Re-trigger animation
+    target.classList.remove('ripple-active');
+    void target.offsetWidth;
+    target.classList.add('ripple-active');
+    setTimeout(function(){target.classList.remove('ripple-active')}, 600);
+  }
+});
+
+/* ===== SELECTION FEEDBACK: pulse on select ===== */
+function pulseFeedback(el){
+  el.classList.remove('select-pulse');
+  void el.offsetWidth;
+  el.classList.add('select-pulse');
+}
+
+/* ===== KEYBOARD SHORTCUT: Enter to start ===== */
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    var formPage = document.getElementById('page-form');
+    if(formPage.classList.contains('active')){
+      startShuffle();
+    }
+  }
+});
+
+/* ===== RESIZE HANDLER FOR FAN LAYOUT ===== */
+window.addEventListener('resize', function(){
+  var selectPage = document.getElementById('page-select');
+  if(selectPage.classList.contains('active')){
+    setTimeout(layoutFanCards, 50);
+  }
+});
+
+console.log('命运之轮已启动。星辰之力正在运转...');
+</script>
+</body>
+</html>
